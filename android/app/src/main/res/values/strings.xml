@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DC FACTORING</string>
+    <string name="title_activity_main">DC FACTORING</string>
+    <string name="package_name">uy.dcfactoring.calculadora</string>
+    <string name="custom_url_scheme">uy.dcfactoring.calculadora</string>
+</resources>
