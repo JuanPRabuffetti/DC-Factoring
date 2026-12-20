@@ -30,6 +30,7 @@ button:active{transform:scale(.97)}
 .err{color:#d33;font-size:14px;margin-top:10px;min-height:18px}
 button.pdf{flex:none;width:100%;margin-top:26px;background:#C4A04A;border-color:#C4A04A;color:#152D52}
 .in input[type=date]{font-size:16px;min-width:0}
+.note{margin-top:18px;font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
 </style>
 </head>
 <body>
@@ -47,11 +48,9 @@ button.pdf{flex:none;width:100%;margin-top:26px;background:#C4A04A;border-color:
 
   <h2>Descuento de Cheques</h2>
   <div class="row"><button type="button" id="b1">Calcular</button><div class="out" id="r1">Resultado</div></div>
-  <div class="det" id="d1"></div>
 
   <h2>Saldo con Intereses</h2>
   <div class="row"><button type="button" id="b2">Calcular</button><div class="out" id="r2">Resultado</div></div>
-  <div class="det" id="d2"></div>
 
   <button type="button" class="pdf" id="b3">Generar PDF para el cliente</button>
   <div class="err" id="msg"></div>
@@ -96,41 +95,71 @@ function descuento(){
   var x=leer();if(!x)return;
   var neto=x.m-x.interes;
   g('r1').textContent=fmt(neto);
-  snap1={m:x.m,v:neto};fit(g('r1'));
-  g('d1').innerHTML='Monto: '+fmt(x.m)+'<br><b>Neto a recibir: '+fmt(neto)+'</b>';
+  snap1={m:x.m,v:neto,i:x.interes,f:g('fecha').value};fit(g('r1'));
 }
 function saldo(){
   var x=leer();if(!x)return;
   var total=x.m+x.interes;
   g('r2').textContent=fmt(total);
-  snap2={m:x.m,v:total};fit(g('r2'));
-  g('d2').innerHTML='Monto: '+fmt(x.m)+'<br><b>Saldo con intereses: '+fmt(total)+'</b>';
+  snap2={m:x.m,v:total,i:x.interes,f:g('fecha').value};fit(g('r2'));
 }
 var NL=String.fromCharCode(10),BS=String.fromCharCode(92);
 function pdfTxt(s){var o='';s=String(s);for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);var ch=c>255?'?':s.charAt(i);if(c===92||c===40||c===41)ch=BS+ch;o+=ch;}return o;}
 function pad(n,w){var t=String(n);while(t.length<w)t='0'+t;return t;}
 function hoy(){var h=new Date();return pad(h.getDate(),2)+'/'+pad(h.getMonth()+1,2)+'/'+h.getFullYear();}
+function fch(s){var p=String(s).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'';}
+function trazo(d,ox,oy,s){
+  var t=d.split(' '),i=0,o='',c;
+  function P(a){return (ox+(a-177.5)*s).toFixed(2);}
+  function Q(a){return (oy-(a-79.5)*s).toFixed(2);}
+  while(i<t.length){
+    c=t[i++];
+    if(c==='M'){o+=P(t[i])+' '+Q(t[i+1])+' m ';i+=2;}
+    else if(c==='L'){o+=P(t[i])+' '+Q(t[i+1])+' l ';i+=2;}
+    else if(c==='C'){o+=P(t[i])+' '+Q(t[i+1])+' '+P(t[i+2])+' '+Q(t[i+3])+' '+P(t[i+4])+' '+Q(t[i+5])+' c ';i+=6;}
+    else if(c==='Z'){o+='h ';}
+  }
+  return o+'f'+NL;
+}
 function armarPdf(){
   var o='';
   var NAVY='0.082 0.176 0.322',GOLD='0.769 0.627 0.290',GRAY='0.35 0.40 0.48',INK='0.08 0.12 0.20';
   function rect(x,y,w,h,c){o+=c+' rg '+x+' '+y+' '+w+' '+h+' re f'+NL;}
   function txt(f,sz,x,y,c,s){o+='BT /'+f+' '+sz+' Tf '+c+' rg '+x+' '+y+' Td ('+pdfTxt(s)+') Tj ET'+NL;}
-  rect(0,742,595,100,NAVY);
-  txt('F2',28,50,786,'1 1 1','DC FACTORING');
-  rect(50,768,90,3,GOLD);
-  txt('F1',11,50,700,GRAY,'Fecha: '+hoy());
-  var y=650;
-  function bloque(titulo,lbl,s){
-    txt('F2',18,50,y,NAVY,titulo);
-    rect(50,y-10,495,1,'0.80 0.84 0.88');
-    txt('F1',15,50,y-40,GRAY,'Monto');
-    txt('F1',15,300,y-40,INK,fmt(s.m));
-    txt('F2',17,50,y-72,NAVY,lbl);
-    txt('F2',19,300,y-72,NAVY,fmt(s.v));
-    y-=140;
+  function rr(x,y,w,h,r,lw,c){
+    var k=r*0.5523;
+    o+=c+' RG '+lw+' w '+(x+r)+' '+y+' m '+(x+w-r)+' '+y+' l '
+      +(x+w-r+k)+' '+y+' '+(x+w)+' '+(y+r-k)+' '+(x+w)+' '+(y+r)+' c '
+      +(x+w)+' '+(y+h-r)+' l '
+      +(x+w)+' '+(y+h-r+k)+' '+(x+w-r+k)+' '+(y+h)+' '+(x+w-r)+' '+(y+h)+' c '
+      +(x+r)+' '+(y+h)+' l '
+      +(x+r-k)+' '+(y+h)+' '+x+' '+(y+h-r+k)+' '+x+' '+(y+h-r)+' c '
+      +x+' '+(y+r)+' l '
+      +x+' '+(y+r-k)+' '+(x+r-k)+' '+y+' '+(x+r)+' '+y+' c h S'+NL;
   }
-  if(snap1)bloque('Descuento de Cheques','Neto a recibir',snap1);
-  if(snap2)bloque('Saldo con Intereses','Saldo con intereses',snap2);
+  rect(50,695,495,105,NAVY);
+  var ps=document.querySelectorAll('svg.logo path'),k;
+  for(k=1;k<ps.length;k++){o+='1 1 1 rg '+trazo(ps[k].getAttribute('d'),58.9,797.8,0.46);}
+  rect(91.6,715.5,46.7,2,GOLD);
+  txt('F2',18,290,757,'1 1 1','DESCUENTA CHEQUES');
+  txt('F2',18,290,731,GOLD,'FACTORING');
+  txt('F2',15,50,650,NAVY,'Fecha');
+  txt('F1',15,312,650,INK,hoy());
+  function fila(y,lbl,val,fuerte){
+    txt(fuerte?'F2':'F1',15,50,y,fuerte?NAVY:GRAY,lbl);
+    rr(300,y-12,245,34,8,fuerte?2:1,NAVY);
+    txt(fuerte?'F2':'F1',fuerte?19:16,312,y,fuerte?NAVY:INK,val);
+  }
+  function bloque(s,y0,lblDesc,lblFinal){
+    fila(y0,'Monto',fmt(s.m));
+    fila(y0-52,'Fecha de cobro',fch(s.f));
+    fila(y0-104,lblDesc,fmt(s.i));
+    rect(50,y0-132,495,1.5,NAVY);
+    fila(y0-175,lblFinal,fmt(s.v),true);
+  }
+  var y=600;
+  if(snap1){bloque(snap1,y,'Descuento','Monto a recibir');y-=230;}
+  if(snap2){bloque(snap2,y,'Intereses','Saldo con intereses');}
   rect(0,0,595,6,GOLD);
   return o;
 }
@@ -177,8 +206,8 @@ function generarPdf(){
   });
 }
 g('b1').onclick=descuento;
-g('b2').onclick=saldo;
 g('b3').onclick=generarPdf;
+g('b2').onclick=saldo;
 </script>
 </body>
 </html>
