@@ -289,11 +289,14 @@ function armarPdf(fac){
     rr(300,y-12,245,34,8,fuerte?2:1,NAVY);
     txt(fuerte?'F2':'F1',fuerte?19:16,312,y,fuerte?NAVY:INK,val);
   }
+  // columnas del detalle; Fabricio (fac) suma la del IVA
+  var X=fac?{m:188,f:202,i:352,v:440,sz:10.5}:{m:200,f:222,i:405,sz:12};
   function cabezal(y,esInt){
     txt('F2',10,50,y,NAVY,fac?'Factura':'Cheque');
-    txt('F2',10,(200-29.99).toFixed(2),y,NAVY,'Monto');
-    txt('F2',10,222,y,NAVY,'Fecha de cobro');
-    txt('F2',10,(405-(esInt?43.91:51.12)).toFixed(2),y,NAVY,esInt?'Intereses':'Descuento');
+    txt('F2',10,(X.m-29.99).toFixed(2),y,NAVY,'Monto');
+    txt('F2',10,X.f,y,NAVY,'Fecha de cobro');
+    txt('F2',10,(X.i-(esInt?43.91:51.12)).toFixed(2),y,NAVY,esInt?'Intereses':'Descuento');
+    if(fac)txt('F2',10,(X.v-16.67).toFixed(2),y,NAVY,'IVA');
     txt('F2',10,(545-(esInt?27.23:40.57)).toFixed(2),y,NAVY,esInt?'Saldo':'A recibir');
     rect(50,y-8,495,1,NAVY);
   }
@@ -314,18 +317,21 @@ function armarPdf(fac){
     encabezado(s);
     fila(600,'Monto',fmt(s.m));
     fila(548,lblDesc,fmt(s.i));
-    rect(50,520,495,1.5,NAVY);
-    fila(477,lblFinal,fmt(s.v),true);
-    txt('F2',13,50,415,NAVY,titulo);
-    cabezal(390,esInt);
-    var y=364;
+    var b=fac?52:0;   // lugar para el renglón del IVA
+    if(fac)fila(496,'IVA',fmt(s.iva));
+    rect(50,520-b,495,1.5,NAVY);
+    fila(477-b,lblFinal,fmt(s.v),true);
+    txt('F2',13,50,415-b,NAVY,titulo);
+    cabezal(390-b,esInt);
+    var y=364-b;
     s.det.forEach(function(c,i){
       if(y<40){cerrar();txt('F2',13,50,785,NAVY,titulo+' (continuaci\u00f3n)');cabezal(760,esInt);y=734;}
       var id=String(c.nro||i+1);
-      txt('F1',Math.min(12,110/id.length).toFixed(1),50,y,GRAY,id);
-      if(c.f){der('F1',12,200,y,INK,fmt(c.m));txt('F1',12,222,y,INK,fch(c.f));}
-      der('F1',12,405,y,INK,fmt(c.i));
-      der('F2',12,545,y,NAVY,fmt(cent(esInt?c.m+c.i:c.m-c.i)));
+      txt('F1',Math.min(X.sz,(fac?100:110)/id.length).toFixed(1),50,y,GRAY,id);
+      if(c.f){der('F1',X.sz,X.m,y,INK,fmt(c.m));txt('F1',X.sz,X.f,y,INK,fch(c.f));}
+      der('F1',X.sz,X.i,y,INK,fmt(c.i));
+      if(fac&&c.f)der('F1',X.sz,X.v,y,INK,fmt(c.iva));
+      der('F2',X.sz,545,y,NAVY,fmt(cent(esInt?c.m+c.i:c.m-c.i-(c.iva||0))));
       rect(50,y-9,495,0.5,'0.85 0.87 0.90');
       y-=26;
     });
@@ -464,14 +470,14 @@ function calcularF(){
     var d=entreFechas(h,c.f);if(d<0&&mala<0)mala=k;
     var ret=cent(c.m*RETENCION),disp=cent(c.m-ret),i=cent(disp*(t/100)/30*Math.max(DIAS_MIN,d)),iva=cent(i*IVA);
     s.m=cent(s.m+c.m);s.ret=cent(s.ret+ret);s.disp=cent(s.disp+disp);s.i=cent(s.i+i);s.iva=cent(s.iva+iva);
-    dias.push(d);det.push({nro:c.n,m:c.m,f:c.f,i:cent(i+iva)});
+    dias.push(d);det.push({nro:c.n,m:c.m,f:c.f,i:i,iva:iva});
   });
   if(mala>-1)return errorF('La factura '+(facturas[mala].n||mala+1)+' tiene fecha de cobro anterior a la fecha.');
   var esc=g('fEsc').checked?ESCRIBANA:0,ade=cent(s.disp-esc),ven=cent(s.ret-s.i-s.iva);
-  // El PDF lleva los mismos datos que el de Gerardo: el descuento junta interés, IVA y escribana (una por operación)
+  // El PDF lleva los mismos datos que el de Gerardo: más el IVA; el descuento junta interés y escribana (una por operación)
   if(esc)det.push({nro:'Escribana',m:0,f:'',i:esc});
-  var desc=cent(s.i+s.iva+esc);
-  snapF={cliente:g('fCliente').value.trim(),t:t,hoy:fch(h),m:s.m,i:desc,v:cent(s.m-desc),det:det};
+  var desc=cent(s.i+esc);
+  snapF={cliente:g('fCliente').value.trim(),t:t,hoy:fch(h),m:s.m,i:desc,iva:s.iva,v:cent(s.m-desc-s.iva),det:det};
   var dl=g('fDet');dl.textContent='';dl.hidden=false;
   [['Retención (20%)',fmt(s.ret)],['Disponible inicial (80%)',fmt(s.disp)],['Días',dias.join(' / ')],['Descuento',fmt(s.i)],['IVA',fmt(s.iva)]]
   .concat(esc?[['Escribana',fmt(esc)]]:[]).forEach(function(r){
