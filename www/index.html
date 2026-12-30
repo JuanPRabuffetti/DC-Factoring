@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DC FACTORING</title>
-<meta name="claude:search" content="Calculadora de descuento de cheques de DC Factoring. Se ingresa el cliente y la tasa mensual una sola vez, se agregan uno o varios cheques con monto y fecha de cobro, y calcula el total a recibir o el saldo con intereses de todos juntos. Genera un PDF para el cliente con los totales y el detalle por cheque. Diseño azul marino y dorado, pensado para el celular.">
+<meta name="claude:search" content="Calculadora de descuento de cheques de DC Factoring. Se ingresa el cliente y la tasa mensual una sola vez, se agregan uno o varios cheques con monto y fecha de cobro, y calcula el total a recibir o el saldo con intereses de todos juntos. Genera un PDF para el cliente con los totales y el detalle por cheque. Desde el menú se abre Fabricio, una segunda calculadora para una o varias facturas con retención, IVA y escribana. Diseño azul marino y dorado, pensado para el celular.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f1f1f4;--card:#fff;--tx:#1d1b26;--mut:#666;--line:#d4d4dc;--p:#152D52;--btn:#e8e8ee;--res:#1a0f12;--o:#f5b012;--g:#1fd12a}
@@ -36,38 +36,57 @@ button.pdf{flex:none;width:100%;margin-top:26px;background:#C4A04A;border-color:
 .top label{display:block;margin:0;flex:1;min-width:0}.top label.t{flex:0 0 104px}
 .top .in{width:100%;margin-top:4px}.top #cliente{text-align:left}
 .mas{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:var(--mut);font-size:15px;margin-top:10px}
-#add{flex:none;width:46px;height:46px;padding:0;font-size:26px;line-height:1;background:#152D52;border-color:#C4A04A;color:#fff}
-#lista{list-style:none;margin:12px 0 0;padding:0}
-#lista li{display:flex;align-items:center;border-top:1px solid var(--line)}
-#lista li.ed{background:var(--btn)}
-#lista .ch{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border:0;background:none;padding:12px 4px;font-size:16px;font-weight:600;text-align:left}
-#lista .ch span+span{font-weight:400;color:var(--mut)}
-#lista .x{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:18px}
+.add{flex:none;width:46px;height:46px;padding:0;font-size:26px;line-height:1;background:#152D52;border-color:#C4A04A;color:#fff}
+.lista{list-style:none;margin:12px 0 0;padding:0}
+.lista li{display:flex;align-items:center;border-top:1px solid var(--line)}
+.lista li.ed{background:var(--btn)}
+.lista .ch{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;border:0;background:none;padding:12px 4px;font-size:16px;font-weight:600;text-align:left}
+.lista .ch span+span{font-weight:400;color:var(--mut)}
+.lista .x{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);font-size:18px}
 .tot{display:flex;justify-content:space-between;gap:10px;border-top:2px solid var(--p);padding:10px 48px 0 4px;font-weight:700;font-size:16px}
-#nueva,#undo{flex:none;width:100%;margin-top:10px;background:none;font-size:16px;font-weight:500}
-#undo{color:var(--p);border-color:var(--p)}
+.nueva,.undo{flex:none;width:100%;margin-top:10px;background:none;font-size:16px;font-weight:500}
+.undo{color:var(--p);border-color:var(--p)}
 [hidden]{display:none!important}
 button:focus-visible,.in:focus-within{outline:2px solid #C4A04A;outline-offset:1px}
+.app{position:relative}
+#menu{position:absolute;top:14px;left:12px;width:48px;height:48px;padding:0 11px;border:0;background:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}
+#menu i{display:block;height:4px;border-radius:2px;background:var(--p)}
+#menu i:first-child{width:26px}#menu i:last-child{width:15px}
+#ops{position:absolute;top:62px;left:16px;z-index:2;min-width:190px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #0003;padding:4px}
+#ops button{display:block;width:100%;border:0;background:none;text-align:left;font-size:18px;padding:12px 14px}
+#ops button:hover{background:var(--btn)}
+#fCliente,#fFactura{text-align:left}
+.chk{cursor:pointer;min-height:46px}.chk input{width:26px;height:26px;margin:0;accent-color:#152D52}
+:root[data-theme="dark"] .chk input{accent-color:#C4A04A}
+#fCalc{width:100%;margin-top:8px}
+#fDet{margin:16px 0 0;font-size:16px}
+#fDet div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 4px}
+#fDet dt{color:var(--mut)}#fDet dd{margin:0;font-weight:600;text-align:right}#fDet dt{flex:none}
+.fin{font-family:Georgia,serif;font-size:20px;font-weight:700;margin:18px 0 6px}
+#vFabricio .out{min-height:50px}#f1{color:var(--o)}#f2{color:var(--g)}
 </style>
 </head>
 <body>
 <div class="app">
+  <button type="button" id="menu" aria-label="Menú" aria-expanded="false" aria-controls="ops"><i></i><i></i></button>
+  <div id="ops" hidden><button type="button" id="ir"></button></div>
   <svg class="logo" viewBox="177.5 79.5 243.9 221.4" aria-hidden="true">
 <defs><linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#CDB458"/><stop offset=".35" stop-color="#B4923B"/><stop offset=".6" stop-color="#CA9F36"/><stop offset="1" stop-color="#9D6F21"/></linearGradient></defs>
 <path fill="#152D52" d="M 228.226614 762.86754 L 371.412366 762.86754 C 399.172669 762.86754 421.883867 740.156342 421.883867 712.396038 L 421.883867 591.561672 C 421.883867 563.801369 399.172669 541.08626 371.412366 541.08626 L 228.226614 541.08626 C 200.46631 541.08626 177.755113 563.801369 177.755113 591.561672 L 177.755113 712.396038 C 177.755113 740.156342 200.46631 762.86754 228.226614 762.86754 Z M 228.226614 762.86754 " transform="matrix(0.998785, 0, 0, -0.998785, 0, 841.323135)"/>
 <path fill="#FDFDFD" d="M 206.34375 150.460938 C 212.738281 152.339844 252.664062 149.125 263.59375 151.855469 C 277.472656 155.320312 290.789062 167.121094 291.324219 183.265625 C 291.859375 199.546875 277.5625 211.667969 264.332031 214.914062 C 254.824219 217.25 209.988281 214.425781 206.882812 216.53125 C 206.003906 217.789062 206.308594 219.121094 206.304688 221.125 C 206.304688 223.058594 206.132812 224.5 206.664062 225.949219 C 209.628906 227.019531 235.035156 226.292969 240.484375 226.277344 C 252.269531 226.242188 261.441406 227.207031 272.257812 223.320312 C 312.839844 208.730469 310.574219 157.046875 272.746094 143.769531 C 261.878906 139.953125 252.910156 140.621094 241 140.628906 C 235.679688 140.632812 209.480469 140.050781 206.519531 141.019531 Z M 206.34375 150.460938 "/><path fill="#FDFDFD" d="M 391.671875 216.683594 C 390.421875 215.449219 389.285156 216.003906 385.675781 216.027344 C 374.316406 216.109375 347.441406 216.804688 339.382812 214.539062 C 331.496094 212.324219 326.800781 208.796875 322.4375 203.996094 C 318.6875 199.871094 315.257812 190.84375 315.695312 183.257812 C 316.515625 168.96875 326.613281 157.980469 339.734375 152.898438 C 350.675781 148.660156 385.292969 152.210938 391.246094 150.554688 C 391.382812 150.519531 391.558594 150.429688 391.667969 150.394531 C 393.085938 149.9375 392.648438 143.882812 392.34375 142.328125 C 391.875 139.933594 390.320312 140.640625 385.15625 140.652344 C 379.28125 140.664062 373.402344 140.664062 367.523438 140.652344 C 356.027344 140.621094 345.410156 139.722656 335.011719 143.523438 C 296.710938 157.523438 293.789062 211.757812 334.886719 224.171875 C 345.339844 227.328125 375.425781 226.382812 389.371094 226.34375 C 392.785156 226.332031 392.28125 227.023438 392.371094 220.589844 C 392.398438 218.558594 392.789062 217.792969 391.671875 216.683594 "/>
 <rect x="248.7" y="254.1" width="101.5" height="4.4" rx="1.4" fill="url(#gold)"/></svg>
   <h1><span>DC</span> <b>FACTORING</b></h1>
+  <div id="vCheques">
   <div class="top">
     <label>Cliente <span class="in"><input id="cliente" autocomplete="off" autocapitalize="words"></span></label>
     <label class="t">Tasa <span class="in"><input id="tasa" inputmode="decimal" placeholder="0,00"><i class="r">%</i></span></label>
   </div>
   <label>Monto <span class="in"><i>$</i><input id="monto" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
   <label>Fecha de cobro <span class="in"><input id="fecha" type="date"></span></label>
-  <div class="mas"><span id="masTxt">Agregar cheque</span><button type="button" id="add" aria-labelledby="masTxt">+</button></div>
-  <ul id="lista"></ul>
+  <div class="mas"><span id="masTxt">Agregar cheque</span><button type="button" id="add" class="add" aria-labelledby="masTxt">+</button></div>
+  <ul id="lista" class="lista"></ul>
   <div class="tot" id="tot" hidden><span id="cant"></span><span id="suma"></span></div>
-  <button type="button" id="undo" hidden>Deshacer</button>
+  <button type="button" id="undo" class="undo" hidden>Deshacer</button>
   <div class="err" id="err"></div>
 
   <h2>Descuento de Cheques</h2>
@@ -78,7 +97,32 @@ button:focus-visible,.in:focus-within{outline:2px solid #C4A04A;outline-offset:1
 
   <button type="button" class="pdf" id="b3">Generar PDF para el cliente</button>
   <div class="err" id="msg"></div>
-  <button type="button" id="nueva">Nueva operación</button>
+  <button type="button" id="nueva" class="nueva">Nueva operación</button>
+  </div>
+
+  <div id="vFabricio" hidden>
+    <div class="top">
+      <label>Cliente <span class="in"><input id="fCliente" autocomplete="off" autocapitalize="words"></span></label>
+      <label class="t">Tasa <span class="in"><input id="fTasa" inputmode="decimal" placeholder="0,00"><i class="r">%</i></span></label>
+    </div>
+    <label>Fecha <span class="in"><input id="fFecha" type="date"></span></label>
+    <label>N.º de factura <span class="in"><input id="fFactura" autocomplete="off" autocapitalize="characters" maxlength="14"></span></label>
+    <label>Monto <span class="in"><i>$</i><input id="fMonto" inputmode="decimal" placeholder="0,00" autocomplete="off"></span></label>
+    <label>Fecha de cobro <span class="in"><input id="fCobro" type="date"></span></label>
+    <div class="mas"><span id="fMasTxt">Agregar factura</span><button type="button" id="fAdd" class="add" aria-labelledby="fMasTxt">+</button></div>
+    <ul id="fLista" class="lista"></ul>
+    <div class="tot" id="fTot" hidden><span id="fCant"></span><span id="fSuma"></span></div>
+    <button type="button" id="fUndo" class="undo" hidden>Deshacer</button>
+    <label class="chk">Escribana <input type="checkbox" id="fEsc"></label>
+    <div class="err" id="fErr"></div>
+    <button type="button" id="fCalc">Calcular</button>
+    <dl id="fDet" hidden></dl>
+    <div class="fin">A cobrar por adelantado</div><div class="out" id="f1">Resultado</div>
+    <div class="fin">A cobrar al vencimiento</div><div class="out" id="f2">Resultado</div>
+    <button type="button" class="pdf" id="fPdf">Generar PDF para el cliente</button>
+    <div class="err" id="fMsg"></div>
+    <button type="button" id="fNueva" class="nueva">Nueva operación</button>
+  </div>
 </div>
 <script>
 window.onerror=function(m){var e=document.getElementById('err');if(e)e.textContent='Error: '+m;};
@@ -111,7 +155,19 @@ function error(t){g('err').textContent=t;return false;}
 
 /* ---- lista de cheques ---- */
 function datos(){return {cliente:g('cliente').value,tasa:g('tasa').value,monto:g('monto').value,fecha:g('fecha').value,cheques:cheques,edit:edit};}
-function guardarDatos(){try{localStorage.setItem('dcf-operacion',JSON.stringify(datos()));}catch(e){}}
+function guardarDatos(){}   // ya no se guarda: cada vez que se entra, los campos arrancan vacíos (clave anterior: 'dcf-operacion')
+function miles(el,ev){
+  var v=el.value,p=el.selectionStart==null?v.length:el.selectionStart;
+  if(ev&&ev.data==='.'&&v.indexOf(',')<0&&p>0&&v.charAt(p-1)==='.')v=v.slice(0,p-1)+','+v.slice(p);   // punto tipeado = coma decimal
+  var antes=v.slice(0,p).replace(/[^\d,]/g,'').length;
+  var s=v.replace(/[^\d,]/g,''),k=s.indexOf(',');
+  var ent=k>-1?s.slice(0,k):s,dec=k>-1?','+s.slice(k+1).replace(/,/g,'').slice(0,2):'';
+  ent=ent.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  var n=ent+dec;if(n===el.value)return;
+  el.value=n;
+  var i=0,c=0;while(i<n.length&&c<antes){if(/[\d,]/.test(n.charAt(i)))c++;i++;}
+  try{el.setSelectionRange(i,i);}catch(e){}
+}
 function poner(d){
   g('cliente').value=d.cliente||'';g('tasa').value=d.tasa||'';g('monto').value=d.monto||'';g('fecha').value=d.fecha||'';
   cheques=(d.cheques||[]).slice();edit=typeof d.edit==='number'&&d.edit<cheques.length?d.edit:-1;
@@ -203,7 +259,7 @@ function trazo(d,ox,oy,s){
   return o+'f'+NL;
 }
 function ancho(s,sz){var a=0,i;for(i=0;i<s.length;i++){a+=/[.,\/ ]/.test(s.charAt(i))?278:(s.charAt(i)==='-'?333:556);}return a*sz/1000;}   // Helvetica, solo números
-function armarPdf(){
+function armarPdf(fac){
   var paginas=[],o='';
   var NAVY='0.082 0.176 0.322',GOLD='0.769 0.627 0.290',GRAY='0.35 0.40 0.48',INK='0.08 0.12 0.20';
   function rect(x,y,w,h,c){o+=c+' rg '+x+' '+y+' '+w+' '+h+' re f'+NL;}
@@ -234,36 +290,48 @@ function armarPdf(){
     txt(fuerte?'F2':'F1',fuerte?19:16,312,y,fuerte?NAVY:INK,val);
   }
   function cabezal(y,esInt){
-    txt('F2',10,50,y,NAVY,'Cheque');
-    txt('F2',10,(255-29.99).toFixed(2),y,NAVY,'Monto');
-    txt('F2',10,315,y,NAVY,'Fecha de cobro');
-    txt('F2',10,(545-(esInt?43.91:51.12)).toFixed(2),y,NAVY,esInt?'Intereses':'Descuento');
+    txt('F2',10,50,y,NAVY,fac?'Factura':'Cheque');
+    txt('F2',10,(200-29.99).toFixed(2),y,NAVY,'Monto');
+    txt('F2',10,222,y,NAVY,'Fecha de cobro');
+    txt('F2',10,(405-(esInt?43.91:51.12)).toFixed(2),y,NAVY,esInt?'Intereses':'Descuento');
+    txt('F2',10,(545-(esInt?27.23:40.57)).toFixed(2),y,NAVY,esInt?'Saldo':'A recibir');
     rect(50,y-8,495,1,NAVY);
   }
+  var titulo=fac?'Detalle por factura':'Detalle por cheque';
   function cerrar(){rect(0,0,595,6,GOLD);paginas.push(o);o='';}
-  function bloque(s,lblDesc,lblFinal,esInt){
+  function encabezado(s){
     banner();
     txt('F2',14,50,652,NAVY,'Fecha');
     txt('F1',14,98,652,INK,s.hoy);
+    if(s.cliente){
+      var nom=s.cliente.length>28?s.cliente.slice(0,27)+'...':s.cliente;
+      txt('F2',14,210,652,NAVY,'Cliente');
+      txt('F1',14,272,652,INK,nom);
+    }
     der('F1',10,545,652,GRAY,String(s.t).replace('.',','));   // referencia interna: solo el número
+  }
+  function bloque(s,lblDesc,lblFinal,esInt){
+    encabezado(s);
     fila(600,'Monto',fmt(s.m));
     fila(548,lblDesc,fmt(s.i));
     rect(50,520,495,1.5,NAVY);
     fila(477,lblFinal,fmt(s.v),true);
-    txt('F2',13,50,415,NAVY,'Detalle por cheque');
+    txt('F2',13,50,415,NAVY,titulo);
     cabezal(390,esInt);
     var y=364;
     s.det.forEach(function(c,i){
-      if(y<40){cerrar();txt('F2',13,50,785,NAVY,'Detalle por cheque (continuaci\u00f3n)');cabezal(760,esInt);y=734;}
-      txt('F1',12,50,y,GRAY,i+1);
-      der('F1',12,255,y,INK,fmt(c.m));
-      txt('F1',12,315,y,INK,fch(c.f));
-      der('F1',12,545,y,INK,fmt(c.i));
+      if(y<40){cerrar();txt('F2',13,50,785,NAVY,titulo+' (continuaci\u00f3n)');cabezal(760,esInt);y=734;}
+      var id=String(c.nro||i+1);
+      txt('F1',Math.min(12,110/id.length).toFixed(1),50,y,GRAY,id);
+      if(c.f){der('F1',12,200,y,INK,fmt(c.m));txt('F1',12,222,y,INK,fch(c.f));}
+      der('F1',12,405,y,INK,fmt(c.i));
+      der('F2',12,545,y,NAVY,fmt(cent(esInt?c.m+c.i:c.m-c.i)));
       rect(50,y-9,495,0.5,'0.85 0.87 0.90');
       y-=26;
     });
     cerrar();
   }
+  if(fac){bloque(fac,'Descuento','Monto a recibir',false);return paginas;}
   if(snap1)bloque(snap1,'Descuento','Monto a recibir',false);
   if(snap2)bloque(snap2,'Intereses','Saldo con intereses',true);
   return paginas;
@@ -308,31 +376,159 @@ function guardar(nombre,bytes){
     setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},1500);
   });
 }
-function generarPdf(){
-  var m=g('msg');m.textContent='';
-  if(!snap1&&!snap2){m.textContent='Primero calculá el descuento o el saldo.';return;}
-  var s=snap1||snap2,cli=s.cliente.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-  var nombre='DC-Factoring-'+(cli?cli+'-':'')+s.hoy.split('/').join('-')+'.pdf';
-  guardar(nombre,pdfBytes(armarPdf())).then(function(){},function(e){
+function enviarPdf(m,partes,paginas){
+  var nombre=['DC-Factoring'].concat(partes).map(function(p){
+    return p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  }).filter(Boolean).join('-')+'.pdf';
+  guardar(nombre,pdfBytes(paginas)).then(function(){},function(e){
     var c=e&&e.code;if(c==='declined')return;
     m.textContent=c==='host_unavailable'?'Abrí la página en el navegador (Chrome) para guardar el PDF.':'No se pudo generar el PDF.';
   });
 }
+function generarPdf(){
+  var m=g('msg'),s=snap1||snap2;m.textContent='';
+  if(!s){m.textContent='Primero calculá el descuento o el saldo.';return;}
+  enviarPdf(m,[s.cliente,s.hoy],armarPdf());
+}
+
+/* ---- Fabricio: descuento de facturas ---- */
+var RETENCION=0.20,IVA=0.22,ESCRIBANA=2000,TASA_FAB='2,5',DIAS_MIN=15;
+var facturas=[],editF=-1,previoF=null;   // facturas: [{n: número, m: monto, f: 'aaaa-mm-dd'}]
+var snapF=null,fechaTocada=false,CAMPOS=['fCliente','fTasa','fFecha','fFactura','fMonto','fCobro'];
+function isoHoy(){return hoy().split('/').reverse().join('-');}
+function entreFechas(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);}
+function invalidarF(){
+  snapF=null;g('fDet').hidden=true;g('fErr').textContent=g('fMsg').textContent='';
+  ['f1','f2'].forEach(function(r){g(r).textContent='Resultado';});
+}
+function datosF(){
+  var s={facturas:facturas,edit:editF,esc:g('fEsc').checked,tocada:fechaTocada};
+  CAMPOS.forEach(function(c){s[c]=g(c).value;});
+  return JSON.parse(JSON.stringify(s));
+}
+function ponerF(s){
+  CAMPOS.forEach(function(c){g(c).value=s[c]||'';});
+  g('fEsc').checked=!!s.esc;fechaTocada=!!s.tocada;facturas=s.facturas||[];editF=typeof s.edit==='number'?s.edit:-1;
+  invalidarF();pintarF();
+}
+function limpiarF(){ponerF({fTasa:TASA_FAB,fFecha:isoHoy()});}
+function vaciarF(){['fFactura','fMonto','fCobro'].forEach(function(c){g(c).value='';});}
+function errorF(t){g('fErr').textContent=t;return false;}
+function pintarF(){
+  var ul=g('fLista'),s=0;ul.textContent='';
+  facturas.forEach(function(c,i){
+    s+=c.m;
+    var li=document.createElement('li'),b=document.createElement('button'),x=document.createElement('button');
+    if(i===editF)li.className='ed';
+    b.type=x.type='button';b.className='ch';x.className='x';x.textContent='\u2715';
+    [fmt(c.m),(c.n?c.n+' \u00b7 ':'')+fch(c.f)].forEach(function(t){var e=document.createElement('span');e.textContent=t;b.appendChild(e);});
+    b.setAttribute('aria-label','Editar factura '+(c.n||i+1));
+    x.setAttribute('aria-label','Quitar factura '+(c.n||i+1));
+    b.onclick=function(){editF=i;g('fFactura').value=c.n;g('fMonto').value=fmt(c.m).slice(2);g('fCobro').value=c.f;pintarF();g('fMonto').focus();};
+    x.onclick=function(){
+      previoF=datosF();facturas.splice(i,1);
+      if(editF===i){editF=-1;vaciarF();}else if(editF>i)editF--;
+      invalidarF();pintarF();
+    };
+    li.appendChild(b);li.appendChild(x);ul.appendChild(li);
+  });
+  g('fTot').hidden=!facturas.length;
+  g('fCant').textContent=facturas.length+(facturas.length===1?' factura':' facturas');
+  g('fSuma').textContent=fmt(s);
+  g('fMasTxt').textContent=editF>-1?'Guardar cambio':(facturas.length?'Agregar otra factura':'Agregar factura');
+  g('fAdd').textContent=editF>-1?'\u2713':'+';
+  g('fUndo').hidden=!previoF;
+}
+function agregarF(){
+  var m=num(g('fMonto').value,true),f=g('fCobro').value,h=g('fFecha').value;
+  errorF('');
+  if(!(cent(m)>0))return errorF('Ingresá un monto válido.');
+  if(!f||f<'2000')return errorF('Elegí la fecha de cobro.');
+  if(h&&f<h)return errorF('La fecha de cobro es anterior a la fecha.');
+  var c={n:g('fFactura').value.trim(),m:cent(m),f:f};
+  if(editF>-1)facturas[editF]=c;else facturas.push(c);
+  editF=-1;previoF=null;vaciarF();
+  invalidarF();pintarF();
+  return true;
+}
+function calcularF(){
+  invalidarF();
+  if(!fechaTocada)g('fFecha').value=isoHoy();
+  var t=num(g('fTasa').value),h=g('fFecha').value;
+  if(isNaN(t))return errorF('Ingresá la tasa mensual.');
+  if(!h||h<'2000')return errorF('Elegí la fecha.');
+  var pendiente=g('fFactura').value.trim()||g('fMonto').value.trim()||g('fCobro').value;
+  if((pendiente||!facturas.length)&&!agregarF())return;   // la última factura entra aunque no se toque +
+  var s={m:0,ret:0,disp:0,i:0,iva:0},dias=[],det=[],mala=-1;
+  facturas.forEach(function(c,k){
+    var d=entreFechas(h,c.f);if(d<0&&mala<0)mala=k;
+    var ret=cent(c.m*RETENCION),disp=cent(c.m-ret),i=cent(disp*(t/100)/30*Math.max(DIAS_MIN,d)),iva=cent(i*IVA);
+    s.m=cent(s.m+c.m);s.ret=cent(s.ret+ret);s.disp=cent(s.disp+disp);s.i=cent(s.i+i);s.iva=cent(s.iva+iva);
+    dias.push(d);det.push({nro:c.n,m:c.m,f:c.f,i:cent(i+iva)});
+  });
+  if(mala>-1)return errorF('La factura '+(facturas[mala].n||mala+1)+' tiene fecha de cobro anterior a la fecha.');
+  var esc=g('fEsc').checked?ESCRIBANA:0,ade=cent(s.disp-esc),ven=cent(s.ret-s.i-s.iva);
+  // El PDF lleva los mismos datos que el de Gerardo: el descuento junta interés, IVA y escribana (una por operación)
+  if(esc)det.push({nro:'Escribana',m:0,f:'',i:esc});
+  var desc=cent(s.i+s.iva+esc);
+  snapF={cliente:g('fCliente').value.trim(),t:t,hoy:fch(h),m:s.m,i:desc,v:cent(s.m-desc),det:det};
+  var dl=g('fDet');dl.textContent='';dl.hidden=false;
+  [['Retención (20%)',fmt(s.ret)],['Disponible inicial (80%)',fmt(s.disp)],['Días',dias.join(' / ')],['Descuento',fmt(s.i)],['IVA',fmt(s.iva)]]
+  .concat(esc?[['Escribana',fmt(esc)]]:[]).forEach(function(r){
+    var div=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');
+    a.textContent=r[0];b.textContent=r[1];div.appendChild(a);div.appendChild(b);dl.appendChild(div);
+  });
+  g('f1').textContent=fmt(ade);g('f2').textContent=fmt(ven);
+  if(ade<0)errorF('La escribana supera el monto disponible: el adelanto da negativo.');
+  else if(ven<0)errorF('El descuento y el IVA superan la retención: al vencimiento da negativo.');
+}
+CAMPOS.forEach(function(c){g(c).oninput=invalidarF;});
+g('fMonto').oninput=function(e){miles(this,e);invalidarF();};
+g('fFecha').oninput=function(){fechaTocada=true;invalidarF();};
+g('fEsc').onchange=function(){if(snapF)calcularF();};
+g('fCalc').onclick=calcularF;
+g('fAdd').onclick=function(){if(agregarF())g('fFactura').focus();};
+g('fUndo').onclick=function(){var p=previoF;previoF=null;ponerF(p);};
+g('fNueva').onclick=function(){previoF=datosF();limpiarF();};
+g('fPdf').onclick=function(){
+  var m=g('fMsg');m.textContent='';
+  if(!snapF){m.textContent='Primero tocá Calcular.';return;}
+  enviarPdf(m,[snapF.cliente,facturas.length===1?facturas[0].n:'',snapF.hoy],armarPdf(snapF));
+};
+
+/* ---- menú ---- */
+function enFabricio(){return location.hash==='#fabricio';}
+function abrirMenu(si){g('ops').hidden=!si;g('menu').setAttribute('aria-expanded',String(si));}
+function mostrar(){
+  var f=enFabricio();
+  g('vFabricio').hidden=!f;g('vCheques').hidden=f;
+  g('ir').textContent=f?'Gerardo':'Fabricio';
+  abrirMenu(false);window.scrollTo(0,0);
+}
+g('menu').onclick=function(e){e.stopPropagation();abrirMenu(g('ops').hidden);};
+g('ir').onclick=function(){location.hash=enFabricio()?'cheques':'fabricio';mostrar();};
+document.addEventListener('click',function(e){if(!g('ops').contains(e.target))abrirMenu(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')abrirMenu(false);});
+window.addEventListener('hashchange',mostrar);
 g('add').onclick=function(){if(agregar())g('monto').focus();};
 g('undo').onclick=function(){var p=previo;previo=null;poner(p);};
 g('nueva').onclick=function(){recordar();error('');poner({});};
 g('tasa').oninput=g('cliente').oninput=function(){invalidar();guardarDatos();};
-g('monto').oninput=g('fecha').oninput=function(){invalidar();guardarDatos();};
+g('monto').oninput=function(e){miles(this,e);invalidar();};
+g('fecha').oninput=function(){invalidar();};
 g('b1').onclick=descuento;
 g('b3').onclick=generarPdf;
 g('b2').onclick=saldo;
 (function(){
   var d=null,hot=window.claude&&window.claude.hot;
-  try{d=JSON.parse(localStorage.getItem('dcf-operacion'));}catch(e){}
-  poner(d||{});
+  poner({});limpiarF();mostrar();
   if(hot){
-    if(hot.snapshot)hot.snapshot(datos);
-    if(hot.ready)hot.ready(function(h){if(h&&h.cheques)poner(h);});
+    if(hot.snapshot)hot.snapshot(function(){
+      var s=datos();s.fab=datosF();return s;
+    });
+    if(hot.ready)hot.ready(function(h){if(h&&h.cheques)poner(h);
+      if(h&&h.fab)ponerF(h.fab);
+    });
   }
 })();
 </script>
